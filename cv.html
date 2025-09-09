@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Resume prime Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #e6f0ff;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      color: #00008B;
+      text-align: center;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 8px;
+      margin-top: 4px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+    button {
+      margin-top: 16px;
+      padding: 10px 16px;
+      background-color: #00008B;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>Resume Builder</h1>
+  <label>Full Name</label>
+  <input type="text" id="fullName" />
+
+  <label>Professional Title</label>
+  <input type="text" id="title" />
+
+  <label>Email</label>
+  <input type="email" id="email" />
+
+  <label>Phone</label>
+  <input type="text" id="phone" />
+
+  <label>Location</label>
+  <input type="text" id="location" />
+
+  <label>Summary</label>
+  <textarea id="summary"></textarea>
+
+  <label>Skills (comma separated)</label>
+  <input type="text" id="skills" />
+
+  <label>Achievements (one per line)</label>
+  <textarea id="achievements"></textarea>
+
+  <button onclick="openPreview()">Preview CV</button>
+
+  <script>
+    function openPreview() {
+      const data = {
+        fullName: document.getElementById('fullName').value,
+        title: document.getElementById('title').value,
+        email: document.getElementById('email').value,
+        phone: document.getElementById('phone').value,
+        location: document.getElementById('location').value,
+        summary: document.getElementById('summary').value,
+        skills: document.getElementById('skills').value,
+        achievements: document.getElementById('achievements').value
+      };
+      localStorage.setItem('resumeData', JSON.stringify(data));
+      window.open('preview.html', '_blank');
+    }
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Resume Preview</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #e6f0ff;
+      margin: 0;
+      padding: 20px;
+    }
+    .resume {
+      background: white;
+      padding: 30px;
+      max-width: 800px;
+      margin: auto;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h2 {
+      color: #00008B;
+      border-bottom: 1px solid #ccc;
+      padding-bottom: 4px;
+      margin-top: 20px;
+    }
+    ul {
+      padding-left: 20px;
+    }
+    button {
+      display: block;
+      margin: 20px auto;
+      padding: 10px 16px;
+      background-color: #00008B;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="resume" id="resume">
+    <h1 id="name">Your Name</h1>
+    <p id="title">Professional Title</p>
+    <p id="contact">Email • Phone • Location</p>
+
+    <h2>Summary</h2>
+    <p id="summary"></p>
+
+    <h2>Skills</h2>
+    <ul id="skillsList"></ul>
+
+    <h2>Achievements</h2>
+    <ul id="achievementsList"></ul>
+  </div>
+
+  <button onclick="window.print()">Download PDF</button>
+
+  <script>
+    const data = JSON.parse(localStorage.getItem('resumeData') || '{}');
+    document.getElementById('name').textContent = data.fullName || 'Your Name';
+    document.getElementById('title').textContent = data.title || 'Professional Title';
+    document.getElementById('contact').textContent = [data.email, data.phone, data.location].filter(Boolean).join(' • ');
+    document.getElementById('summary').textContent = data.summary || '';
+
+    const skills = (data.skills || '').split(',').map(s => s.trim()).filter(s => s);
+    const skillsList = document.getElementById('skillsList');
+    skills.forEach(skill => {
+      const li = document.createElement('li');
+      li.textContent = skill;
+      skillsList.appendChild(li);
+    });
+
+    const achievements = (data.achievements || '').split('\n').map(a => a.trim()).filter(a => a);
+    const achievementsList = document.getElementById('achievementsList');
+    achievements.forEach(ach => {
+      const li = document.createElement('li');
+      li.textContent = ach;
+      achievementsList.appendChild(li);
+    });
+  </script>
+</body>
+</html>
+
